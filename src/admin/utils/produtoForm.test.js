@@ -28,7 +28,7 @@ describe('validarFormulario', () => {
 
   it('sem variação: pede ao menos um tamanho', () => {
     expect(validarFormulario(valido({ variacoes: [] })).variacoes).toBe(
-      'Adicione ao menos um tamanho.',
+      'Adicione ao menos uma unidade.',
     );
   });
 
@@ -44,7 +44,7 @@ describe('validarFormulario', () => {
     const erros = validarFormulario(valido({ variacoes: [v] }));
     expect(erros['variacoes.0.preco_unidade_centavos']).toBe('Informe um preço válido.');
     expect(erros['variacoes.0.preco_fardo_centavos']).toBe('Informe um preço válido.');
-    expect(erros['variacoes.0.qtd_por_fardo']).toMatch(/unidades vêm no fardo/);
+    expect(erros['variacoes.0.qtd_por_fardo']).toMatch(/unidades vêm na embalagem/);
   });
 
   it('nome e categoria obrigatórios', () => {
@@ -109,13 +109,13 @@ describe('resumoDoFardo', () => {
   const base = { vende_fardo: true, qtd_por_fardo: '1000', preco_fardo_centavos: 8500 };
 
   it('mostra o preço por unidade do fardo com 3 casas quando preciso', () => {
-    expect(resumoDoFardo(base).texto).toBe('R$ 0,085 por unidade no fardo');
+    expect(resumoDoFardo(base).texto).toBe('R$ 0,085 por unidade comprando por fardo');
   });
 
   it('mantém 2 casas quando não há fração de centavo', () => {
     expect(
       resumoDoFardo({ ...base, qtd_por_fardo: '100', preco_fardo_centavos: 15000 }).texto,
-    ).toBe('R$ 1,50 por unidade no fardo');
+    ).toBe('R$ 1,50 por unidade comprando por fardo');
   });
 
   it('avisa quando o fardo não é mais barato que a unidade', () => {

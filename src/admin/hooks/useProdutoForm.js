@@ -79,7 +79,7 @@ export function useProdutoForm(produto) {
   async function removerVariacao(indice) {
     const variacao = valores.variacoes[indice];
     if (variacao.id) {
-      const nome = variacao.nome_tamanho.trim() || 'este tamanho';
+      const nome = variacao.nome_tamanho.trim() || 'esta unidade';
       const confirmado = await confirmar({
         titulo: `Remover ${nome}?`,
         texto: 'Ele deixa de aparecer na loja assim que você salvar o produto.',
@@ -107,7 +107,7 @@ export function useProdutoForm(produto) {
     setMovimento({
       chave: variacao.chave,
       foco: delta < 0 === noLimite ? 'baixo' : 'cima',
-      anuncio: `Tamanho movido para a posição ${destino + 1}.`,
+      anuncio: `Unidade movida para a posição ${destino + 1}.`,
       n: (movimento?.n ?? 0) + 1,
     });
   }

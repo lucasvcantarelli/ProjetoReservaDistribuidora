@@ -1,12 +1,6 @@
 import { formatarInteiro, formatarReais } from '../../../shared/utils/formatar.js';
-import { FORMA_FARDO } from '../../utils/produto.js';
+import { descricaoDaForma } from '../../utils/produto.js';
 import estilos from './ResumoPedido.module.css';
-
-function descricaoDaForma(item) {
-  return item.forma === FORMA_FARDO
-    ? `Fardo com ${formatarInteiro(item.qtd_por_fardo)} un.`
-    : 'Unidade';
-}
 
 // Resumo do pedido com os dados confirmados pelo servidor (nomes, preços e totais).
 export default function ResumoPedido({ itens, totalCentavos }) {

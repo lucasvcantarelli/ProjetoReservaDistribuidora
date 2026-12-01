@@ -1,17 +1,11 @@
 import { Link } from 'react-router-dom';
 import Botao from '../../../shared/components/Botao';
-import { formatarInteiro, formatarReais } from '../../../shared/utils/formatar.js';
-import { FORMA_FARDO, subtotalDoItem } from '../../utils/produto.js';
+import { formatarReais } from '../../../shared/utils/formatar.js';
+import { descricaoDaForma, subtotalDoItem } from '../../utils/produto.js';
 import SeletorQuantidade from '../SeletorQuantidade';
 import estilos from './ItemCarrinho.module.css';
 
 const LADO_FOTO_PX = 120;
-
-function descricaoDaForma(item) {
-  return item.forma === FORMA_FARDO
-    ? `Fardo com ${formatarInteiro(item.qtd_por_fardo)} un.`
-    : 'Unidade';
-}
 
 export default function ItemCarrinho({ item, onAlterarQuantidade, onRemover }) {
   return (

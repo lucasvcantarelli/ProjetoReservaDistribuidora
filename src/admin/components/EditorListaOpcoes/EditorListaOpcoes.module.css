@@ -1,0 +1,65 @@
+.editor {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.lista {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-1) var(--espaco-1) var(--espaco-1) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-fundo-suave);
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.remover {
+  color: var(--cor-erro);
+}
+
+.remover:hover:not(:disabled) {
+  background: var(--cor-perigo-fundo);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.erro {
+  margin: 0;
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.adicionar {
+  display: grid;
+  gap: var(--espaco-2);
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .adicionar {
+    grid-template-columns: 1fr auto;
+  }
+
+  /* Alinha o botão com a caixa de texto (abaixo do rótulo do campo). */
+  .botaoAdicionar {
+    margin-top: 1.75rem;
+  }
+}

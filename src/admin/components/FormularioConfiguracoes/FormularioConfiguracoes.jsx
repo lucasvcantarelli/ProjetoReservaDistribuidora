@@ -1,20 +1,53 @@
+import { LISTAS_CONFIG } from '../../../../supabase/functions/_shared/domain/configEmpresa.js';
 import Aviso from '../../../shared/components/Aviso';
 import Campo from '../../../shared/components/Campo';
 import { useFocoNoPrimeiroErro } from '../../../shared/hooks/useFocoNoPrimeiroErro.js';
 import { useFormularioConfiguracoes } from '../../hooks/useFormularioConfiguracoes.js';
 import { MAX_ENDERECO, MAX_NOME_EMPRESA, MAX_RODAPE } from '../../utils/configForm.js';
 import BarraAcoes from '../BarraAcoes';
+import EditorListaOpcoes from '../EditorListaOpcoes';
 import LogoEmpresa from '../LogoEmpresa';
 import PreviaWhatsapp from '../PreviaWhatsapp';
 import SecaoFormulario from '../SecaoFormulario';
 import estilos from './FormularioConfiguracoes.module.css';
 
 const DICA_PRIVACIDADE = 'Aparece na Política de Privacidade para os clientes pedirem seus dados.';
+const TEXTO_ESCOLHA_DO_CLIENTE =
+  'O cliente escolhe uma destas opções ao finalizar o pedido, e ela vai na mensagem do WhatsApp. ' +
+  'Sem nenhuma opção cadastrada, a loja não pergunta.';
+
+// Listas de opções que só o administrador cadastra (salvas junto com o resto do formulário).
+const LISTAS = [
+  {
+    campo: 'tipos_unidade',
+    titulo: 'Unidades dos produtos',
+    texto: 'Opções do campo "Unidade" no cadastro de produto.',
+    rotulo: 'Nova unidade',
+    exemplo: 'Ex.: Caixa, Pacote, Quilo, 200 ml',
+    textoVazio: 'Nenhuma unidade cadastrada ainda: cadastre aqui antes de criar produtos.',
+  },
+  {
+    campo: 'formas_pagamento',
+    titulo: 'Formas de pagamento',
+    texto: TEXTO_ESCOLHA_DO_CLIENTE,
+    rotulo: 'Nova forma de pagamento',
+    exemplo: 'Ex.: PIX, Dinheiro, Cartão de crédito',
+    textoVazio: 'Nenhuma forma cadastrada: a loja não pergunta a forma de pagamento.',
+  },
+  {
+    campo: 'prazos_pagamento',
+    titulo: 'Prazos de pagamento',
+    texto: TEXTO_ESCOLHA_DO_CLIENTE,
+    rotulo: 'Novo prazo de pagamento',
+    exemplo: 'Ex.: À vista, 7 dias, 28 dias, 30/60/90',
+    textoVazio: 'Nenhum prazo cadastrado: a loja não pergunta o prazo de pagamento.',
+  },
+];
 const TEXTO_WHATSAPP =
   'É para este número que chega todo pedido feito na loja. Confira com atenção antes de salvar.';
 
 // Configurações da empresa: WhatsApp dos pedidos (primeiro, para o número ficar sempre à vista),
-// dados e rodapé da mensagem e logo.
+// dados e rodapé da mensagem, listas de opções (unidades, formas e prazos de pagamento) e logo.
 // `config`: resposta de `obter`.
 export default function FormularioConfiguracoes({ config }) {
   const f = useFormularioConfiguracoes(config);
@@ -91,7 +124,27 @@ export default function FormularioConfiguracoes({ config }) {
         />
       </SecaoFormulario>
 
-      <SecaoFormulario numero="3" titulo="Logo">
+      {LISTAS.map((lista, indice) => (
+        <SecaoFormulario
+          key={lista.campo}
+          numero={String(indice + 3)}
+          titulo={lista.titulo}
+          texto={lista.texto}
+        >
+          <EditorListaOpcoes
+            itens={valores[lista.campo]}
+            erro={erros[lista.campo]}
+            onMudar={(itens) => f.mudar(lista.campo, itens)}
+            rotulo={lista.rotulo}
+            exemplo={lista.exemplo}
+            textoVazio={lista.textoVazio}
+            maximo={LISTAS_CONFIG[lista.campo].maximo}
+            maxTexto={LISTAS_CONFIG[lista.campo].maxTexto}
+          />
+        </SecaoFormulario>
+      ))}
+
+      <SecaoFormulario numero={String(LISTAS.length + 3)} titulo="Logo">
         <LogoEmpresa urlInicial={config.logo_url} />
       </SecaoFormulario>
 

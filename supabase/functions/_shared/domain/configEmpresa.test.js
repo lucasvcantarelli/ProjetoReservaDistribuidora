@@ -49,3 +49,39 @@ describe('validarConfig', () => {
     expect(validarConfig(null)).toEqual({ ok: true, valor: {} });
   });
 });
+
+describe('formas_pagamento', () => {
+  it('limpa espaços e mantém a ordem', () => {
+    const r = validarConfig({ formas_pagamento: [' PIX ', 'Boleto   28 dias'] });
+    expect(r.valor.formas_pagamento).toEqual(['PIX', 'Boleto 28 dias']);
+  });
+  it('lista vazia é válida (a loja não pergunta)', () => {
+    expect(validarConfig({ formas_pagamento: [] }).valor.formas_pagamento).toEqual([]);
+  });
+  it('rejeita vazias, repetidas (sem diferenciar maiúsculas), longas, demais e não-lista', () => {
+    for (const ruim of [
+      ['PIX', ''],
+      ['PIX', 'pix'],
+      ['x'.repeat(61)],
+      Array.from({ length: 21 }, (_, i) => `Forma ${i}`),
+      'PIX',
+      [1],
+    ]) {
+      expect(validarConfig({ formas_pagamento: ruim }).campos.formas_pagamento).toBeTruthy();
+    }
+  });
+});
+
+describe('prazos_pagamento e tipos_unidade', () => {
+  it('seguem as mesmas regras de lista', () => {
+    expect(validarConfig({ prazos_pagamento: [' 28 dias '] }).valor.prazos_pagamento).toEqual([
+      '28 dias',
+    ]);
+    expect(validarConfig({ tipos_unidade: ['Caixa', 'Quilo'] }).valor.tipos_unidade).toEqual([
+      'Caixa',
+      'Quilo',
+    ]);
+    expect(validarConfig({ tipos_unidade: ['Caixa', 'caixa'] }).campos.tipos_unidade).toBeTruthy();
+    expect(validarConfig({ tipos_unidade: ['x'.repeat(41)] }).campos.tipos_unidade).toBeTruthy();
+  });
+});

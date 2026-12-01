@@ -6,7 +6,8 @@ import { enviarObjeto, removerArquivos } from '../_shared/infra/fotosStorage.js'
 import { LIMITE_IMAGEM_BYTES, validarImagem } from '../_shared/domain/imagem.js';
 import { validarConfig } from '../_shared/domain/configEmpresa.js';
 
-const COLUNAS = 'nome, cnpj, whatsapp, endereco, rodape_mensagem, email_privacidade, logo_caminho';
+const COLUNAS =
+  'nome, cnpj, whatsapp, endereco, rodape_mensagem, email_privacidade, formas_pagamento, prazos_pagamento, tipos_unidade, logo_caminho';
 const ID_CONFIG = 1;
 const LIMITE_MULTIPART_BYTES = LIMITE_IMAGEM_BYTES + 1024 * 1024; // arquivo + campos do formulário
 const ACAO_LOGO = 'enviar_logo';
@@ -41,16 +42,22 @@ async function obter() {
   return configPublica(await lerConfig());
 }
 
+// Campos editáveis pelo formulário; o que vier fora desta lista é ignorado.
+const CAMPOS_EDITAVEIS = [
+  'nome',
+  'cnpj',
+  'whatsapp',
+  'endereco',
+  'rodape_mensagem',
+  'email_privacidade',
+  'formas_pagamento',
+  'prazos_pagamento',
+  'tipos_unidade',
+];
+
 async function editar(corpo) {
-  const { nome, cnpj, whatsapp, endereco, rodape_mensagem, email_privacidade } = corpo;
-  const resultado = validarConfig({
-    nome,
-    cnpj,
-    whatsapp,
-    endereco,
-    rodape_mensagem,
-    email_privacidade,
-  });
+  const dados = Object.fromEntries(CAMPOS_EDITAVEIS.map((campo) => [campo, corpo[campo]]));
+  const resultado = validarConfig(dados);
   if (!resultado.ok) falhar(400, 'Confira os campos informados.', resultado.campos);
   if (Object.keys(resultado.valor).length === 0) falhar(400, 'Nada para alterar.');
   return configPublica(await gravar(resultado.valor));

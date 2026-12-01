@@ -39,8 +39,16 @@ export const pedidoService = {
   },
 
   // `cliente`: identificação digitada (vai só para a mensagem do WhatsApp).
+  // `condicoes`: { forma_pagamento, prazo_pagamento }, cada um uma das opções cadastradas pela
+  // empresa ('' se ela não cadastrou nenhuma).
   // -> { link }; em 409 a nova revisão vem em ErroApi.dados; em 400, os erros em ErroApi.campos
-  enviar(itens, observacao, cliente) {
-    return apiLoja.chamar('pedido-whatsapp', { ...corpoDoPedido(itens), observacao, cliente });
+  enviar(itens, observacao, cliente, condicoes = {}) {
+    return apiLoja.chamar('pedido-whatsapp', {
+      ...corpoDoPedido(itens),
+      observacao,
+      cliente,
+      forma_pagamento: condicoes.forma_pagamento ?? '',
+      prazo_pagamento: condicoes.prazo_pagamento ?? '',
+    });
   },
 };

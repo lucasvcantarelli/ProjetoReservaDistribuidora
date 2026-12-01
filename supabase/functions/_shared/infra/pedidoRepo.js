@@ -3,7 +3,7 @@ import { falhar } from './http.js';
 import { revisarItens, validarItensCarrinho } from '../domain/pedido.js';
 
 const COLUNAS_VARIACAO =
-  'id, nome_tamanho, ativo, vende_unidade, preco_unidade_centavos, vende_fardo, qtd_por_fardo, preco_fardo_centavos, produto:produtos(nome, ativo)';
+  'id, nome_tamanho, ativo, vende_unidade, preco_unidade_centavos, vende_fardo, nome_fardo, qtd_por_fardo, preco_fardo_centavos, produto:produtos(nome, ativo)';
 
 function objetoOuVazio(valor) {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor) ? valor : {};

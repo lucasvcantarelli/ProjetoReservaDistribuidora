@@ -28,7 +28,7 @@ function mensagemVazia({ busca, categoriaId }) {
 }
 
 function textoTamanhos(total) {
-  return total === 1 ? '1 tamanho' : `${total} tamanhos`;
+  return total === 1 ? '1 unidade' : `${total} unidades`;
 }
 
 export default function Produtos() {
@@ -58,7 +58,7 @@ export default function Produtos() {
       titulo: 'A partir de',
       celula: (p) => (p.a_partir_de_centavos ? formatarReais(p.a_partir_de_centavos) : SEM_DADO),
     },
-    { chave: 'tamanhos', titulo: 'Tamanhos', celula: (p) => textoTamanhos(p.total_variacoes) },
+    { chave: 'tamanhos', titulo: 'Unidades', celula: (p) => textoTamanhos(p.total_variacoes) },
     {
       chave: 'ativo',
       titulo: 'Status',
@@ -89,11 +89,10 @@ export default function Produtos() {
     </>
   );
 
+  const novoProduto = () => navigate(`${ROTA_PRODUTOS}/novo`);
+
   return (
-    <PaginaAdmin
-      titulo="Produtos"
-      acoes={<Botao onClick={() => navigate(`${ROTA_PRODUTOS}/novo`)}>Novo produto</Botao>}
-    >
+    <PaginaAdmin titulo="Produtos" acoes={<Botao onClick={novoProduto}>Novo produto</Botao>}>
       <div className={estilos.filtros} role="search">
         <label className={estilos.filtro}>
           <span className={estilos.rotulo}>Buscar</span>
@@ -139,6 +138,12 @@ export default function Produtos() {
               totalPaginas={produtos.totalPaginas}
               onMudar={filtros.mudarPagina}
             />
+          )}
+          {/* Repetido no fim da lista: quem rolou até aqui não precisa voltar ao topo. */}
+          {produtos.itens.length > 0 && (
+            <div className={estilos.rodape}>
+              <Botao onClick={novoProduto}>Novo produto</Botao>
+            </div>
           )}
         </>
       )}

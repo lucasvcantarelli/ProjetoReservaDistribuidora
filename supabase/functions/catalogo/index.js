@@ -72,7 +72,7 @@ async function produto({ id }) {
   const { data, error } = await db()
     .from('produtos')
     .select(
-      'id, nome, descricao, categorias!inner(id, nome, slug, ativo), produto_fotos(caminho, ordem), produto_variacoes(id, nome_tamanho, ordem, ativo, vende_unidade, preco_unidade_centavos, vende_fardo, qtd_por_fardo, preco_fardo_centavos)',
+      'id, nome, descricao, categorias!inner(id, nome, slug, ativo), produto_fotos(caminho, ordem), produto_variacoes(id, nome_tamanho, ordem, ativo, vende_unidade, preco_unidade_centavos, vende_fardo, nome_fardo, qtd_por_fardo, preco_fardo_centavos)',
     )
     .eq('id', id)
     .eq('ativo', true)

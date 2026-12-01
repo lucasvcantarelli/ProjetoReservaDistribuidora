@@ -13,6 +13,30 @@ import { MAX_OBSERVACAO, useFinalizarPedido } from '../../hooks/useFinalizarPedi
 import { useTituloDaPagina } from '../../hooks/useTituloDaPagina.js';
 import estilos from './Finalizar.module.css';
 
+// Select de uma lista cadastrada no painel; sem opções cadastradas, não aparece.
+function SelectDaLista({ rotulo, nome, escolha }) {
+  if (escolha.opcoes.length === 0) return null;
+  return (
+    <Campo
+      label={rotulo}
+      como="select"
+      name={nome}
+      value={escolha.valor}
+      erro={escolha.erro}
+      onChange={(e) => escolha.mudar(e.target.value)}
+    >
+      <option value="" disabled>
+        Escolha…
+      </option>
+      {escolha.opcoes.map((opcao) => (
+        <option key={opcao} value={opcao}>
+          {opcao}
+        </option>
+      ))}
+    </Campo>
+  );
+}
+
 export default function Finalizar() {
   useTituloDaPagina('Finalizar pedido');
   const f = useFinalizarPedido();
@@ -58,6 +82,8 @@ export default function Finalizar() {
           onMudarCep={f.identificacao.mudarCep}
           statusCep={f.identificacao.statusCep}
         />
+        <SelectDaLista rotulo="Forma de pagamento" nome="forma_pagamento" escolha={f.pagamento} />
+        <SelectDaLista rotulo="Prazo de pagamento" nome="prazo_pagamento" escolha={f.prazo} />
         <Campo
           label="Observação (opcional)"
           como="textarea"

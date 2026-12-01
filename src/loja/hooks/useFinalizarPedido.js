@@ -5,10 +5,15 @@ import { useEnderecoPorCep } from '../../shared/hooks/useEnderecoPorCep.js';
 import { useFormulario } from '../../shared/hooks/useFormulario.js';
 import { useToast } from '../../shared/hooks/useToast.js';
 import { validarClientePedido } from '../../../supabase/functions/_shared/domain/clientePedido.js';
+import {
+  validarFormaPagamento,
+  validarPrazoPagamento,
+} from '../../../supabase/functions/_shared/domain/pedido.js';
 import { chaveDoItem } from '../services/carrinhoService.js';
 import { dadosClienteService, IDENTIFICACAO_VAZIA } from '../services/dadosClienteService.js';
 import { pedidoService } from '../services/pedidoService.js';
 import { useCarrinho } from './useCarrinho.js';
+import { useEmpresa } from './useEmpresa.js';
 
 export const MAX_OBSERVACAO = 500;
 const STATUS_DIVERGENCIA = 409;
@@ -40,14 +45,27 @@ function precosDasDivergencias(divergencias) {
 }
 
 // Identifica o conteúdo do pedido: se mudar, o link do WhatsApp gerado antes deixa de valer.
-function assinaturaDoPedido(itens, observacao, cliente) {
+function assinaturaDoPedido(itens, observacao, cliente, condicoes) {
   const linhas = itens.map((i) => [i.chave, i.quantidade, i.preco_centavos]);
-  return JSON.stringify([linhas, observacao, cliente]);
+  return JSON.stringify([linhas, observacao, cliente, condicoes]);
+}
+
+// Escolha do cliente numa lista cadastrada pela empresa (forma ou prazo de pagamento).
+// Com uma única opção cadastrada, ela já vem escolhida.
+function useEscolhaDaLista(cadastradas) {
+  const opcoes = Array.isArray(cadastradas) ? cadastradas : [];
+  const [escolhida, setEscolhida] = useState('');
+  const valor = escolhida || (opcoes.length === 1 ? opcoes[0] : '');
+  return { opcoes, valor, setEscolhida };
 }
 
 export function useFinalizarPedido() {
   const { itens, remover, atualizarPrecos, limpar } = useCarrinho();
   const { mostrar } = useToast();
+  const empresa = useEmpresa();
+  const forma = useEscolhaDaLista(empresa.formas_pagamento);
+  const prazo = useEscolhaDaLista(empresa.prazos_pagamento);
+  const condicoes = { forma_pagamento: forma.valor, prazo_pagamento: prazo.valor };
   const navigate = useNavigate();
   const [revisao, setRevisao] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -139,21 +157,32 @@ export function useFinalizarPedido() {
     setAviso('');
     // Conferência imediata no aparelho; o servidor continua sendo a autoridade.
     const conferido = validarClientePedido(clienteDoFormulario(valores));
-    if (!conferido.ok) {
-      setErros(errosParaFormulario(conferido.campos));
+    const pagamento = validarFormaPagamento(forma.valor, forma.opcoes);
+    const prazoConferido = validarPrazoPagamento(prazo.valor, prazo.opcoes);
+    if (!conferido.ok || !pagamento.ok || !prazoConferido.ok) {
+      const campos = conferido.ok ? {} : errosParaFormulario(conferido.campos);
+      if (!pagamento.ok) campos.forma_pagamento = pagamento.erro;
+      if (!prazoConferido.ok) campos.prazo_pagamento = prazoConferido.erro;
+      setErros(campos);
       setAviso(MSG_CONFIRA);
       return;
     }
     setErros({});
     setEnviando(true);
     try {
-      const { link } = await pedidoService.enviar(itens, observacao, conferido.valor);
+      const { link } = await pedidoService.enviar(itens, observacao, conferido.valor, {
+        forma_pagamento: pagamento.valor,
+        prazo_pagamento: prazoConferido.valor,
+      });
       if (typeof link !== 'string' || !link.startsWith(PREFIXO_LINK_WHATSAPP)) {
         setAviso(MSG_LINK_INVALIDO);
         return;
       }
       guardarOuEsquecerDados();
-      setPedidoPronto({ link, assinatura: assinaturaDoPedido(itens, observacao, valores) });
+      setPedidoPronto({
+        link,
+        assinatura: assinaturaDoPedido(itens, observacao, valores, condicoes),
+      });
     } catch (erro) {
       tratarFalha(erro);
     } finally {
@@ -203,8 +232,26 @@ export function useFinalizarPedido() {
     setPerguntandoEnvio(false);
   }
 
+  // Escolha + erro do campo; mudar a escolha apaga o erro daquele campo.
+  function escolhaParaTela(escolha, campo) {
+    return {
+      opcoes: escolha.opcoes,
+      valor: escolha.valor,
+      erro: identificacao.erros[campo],
+      mudar: (valor) => {
+        escolha.setEscolhida(valor);
+        setErros((atuais) => {
+          const restantes = { ...atuais };
+          delete restantes[campo];
+          return restantes;
+        });
+      },
+    };
+  }
+
   const temDivergencia = (revisao?.divergencias.length ?? 0) > 0;
-  const linkValido = pedidoPronto?.assinatura === assinaturaDoPedido(itens, observacao, valores);
+  const linkValido =
+    pedidoPronto?.assinatura === assinaturaDoPedido(itens, observacao, valores, condicoes);
   return {
     itensDoCarrinho: itens,
     revisao,
@@ -213,6 +260,8 @@ export function useFinalizarPedido() {
     aviso,
     observacao,
     setObservacao,
+    pagamento: escolhaParaTela(forma, 'forma_pagamento'),
+    prazo: escolhaParaTela(prazo, 'prazo_pagamento'),
     identificacao: {
       valores,
       erros: identificacao.erros,

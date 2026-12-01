@@ -5,9 +5,9 @@ import { useSessaoExpirada } from './useSessaoExpirada.js';
 
 const ROTA_CONFIGURACOES = '/configuracoes';
 
-// Carrega as configurações da empresa.
-export function useConfiguracoes() {
-  const sessaoExpirou = useSessaoExpirada(ROTA_CONFIGURACOES);
+// Carrega as configurações da empresa. `rota`: para onde voltar depois de um login forçado.
+export function useConfiguracoes(rota = ROTA_CONFIGURACOES) {
+  const sessaoExpirou = useSessaoExpirada(rota);
   const carga = useAsync(() => configService.obter());
   const { executar, erro } = carga;
 

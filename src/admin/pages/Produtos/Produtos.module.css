@@ -44,3 +44,9 @@
     grid-template-columns: 2fr 1fr;
   }
 }
+
+.rodape {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--espaco-3);
+}

@@ -26,6 +26,25 @@ const SUBSTITUTO_SOLTO = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF]
 const CARACTERE_SUBSTITUTO = '�';
 
 const chaveItem = (variacaoId, forma) => `${variacaoId}:${forma}`;
+const NOME_FARDO_PADRAO = 'Fardo';
+
+/**
+ * Nome da embalagem fechada do item ("Caixa", "Pacote"…); sem nome, "Fardo".
+ * @param {{ nome_fardo?: string }} item
+ */
+export function nomeDaEmbalagem(item) {
+  const nome = typeof item?.nome_fardo === 'string' ? item.nome_fardo.trim() : '';
+  return nome || NOME_FARDO_PADRAO;
+}
+
+/**
+ * Descrição da forma de venda para o cliente: "Unidade" ou "Caixa com 50 un.".
+ * @param {{ forma: string, nome_fardo?: string, qtd_por_fardo?: number }} item
+ */
+export function descricaoDaForma(item) {
+  if (item.forma !== FORMA_FARDO) return 'Unidade';
+  return `${nomeDaEmbalagem(item)} com ${formatarInteiro(item.qtd_por_fardo)} un.`;
+}
 
 /**
  * Troca surrogates UTF-16 soltos por U+FFFD, para o texto sempre poder ser codificado em URL.
@@ -124,7 +143,10 @@ function montarItemRevisado({ variacao_id, forma, quantidade }, variacao, preco)
     produto_nome: variacao.produto.nome,
     nome_tamanho: variacao.nome_tamanho,
   };
-  if (forma === FORMA_FARDO) revisado.qtd_por_fardo = variacao.qtd_por_fardo;
+  if (forma === FORMA_FARDO) {
+    revisado.nome_fardo = nomeDaEmbalagem(variacao);
+    revisado.qtd_por_fardo = variacao.qtd_por_fardo;
+  }
   revisado.preco_centavos = preco;
   revisado.subtotal_centavos = preco * quantidade;
   return revisado;
@@ -212,19 +234,56 @@ function linhaItem(i) {
   const partes = [`${i.quantidade}x ${texto(i.produto_nome)}`];
   if (texto(i.nome_tamanho)) partes.push(`Tam. ${texto(i.nome_tamanho)}`);
   partes.push(
-    i.forma === FORMA_FARDO ? `Fardo (${formatarInteiro(i.qtd_por_fardo)} un.)` : 'Unidade',
+    i.forma === FORMA_FARDO
+      ? `${linha(nomeDaEmbalagem(i))} (${formatarInteiro(i.qtd_por_fardo)} un.)`
+      : 'Unidade',
   );
   partes.push(`${formatarReais(i.preco_centavos)} = ${formatarReais(i.subtotal_centavos)}`);
   return `• ${partes.join(SEPARADOR)}`;
 }
 
+// Escolha do cliente conferida contra a lista cadastrada pela empresa.
+// Lista vazia: a loja não pergunta (vale ''). Com lista, a escolha precisa ser uma das opções.
+function validarEscolha(escolha, opcoes, nome) {
+  const lista = Array.isArray(opcoes) ? opcoes : [];
+  if (lista.length === 0) return { ok: true, valor: '' };
+  const valor = typeof escolha === 'string' ? escolha.trim() : '';
+  if (!valor) return { ok: false, erro: `Escolha ${nome}.` };
+  if (!lista.includes(valor)) return { ok: false, erro: `Opção indisponível. Escolha ${nome}.` };
+  return { ok: true, valor };
+}
+
+/**
+ * Forma de pagamento escolhida, conferida contra `config_empresa.formas_pagamento`.
+ * @returns {{ ok: true, valor: string } | { ok: false, erro: string }}
+ */
+export function validarFormaPagamento(escolha, formas) {
+  return validarEscolha(escolha, formas, 'a forma de pagamento');
+}
+
+/**
+ * Prazo de pagamento escolhido, conferido contra `config_empresa.prazos_pagamento`.
+ * @returns {{ ok: true, valor: string } | { ok: false, erro: string }}
+ */
+export function validarPrazoPagamento(escolha, prazos) {
+  return validarEscolha(escolha, prazos, 'o prazo de pagamento');
+}
+
 /**
  * Monta o texto do pedido para o WhatsApp (PF sem documento; PJ com CNPJ e razão social;
  * nunca inclui e-mail).
- * @param {{ empresa: object, cliente: object, itens: object[], total_centavos: number, observacao?: string }} pedido
+ * @param {{ empresa: object, cliente: object, itens: object[], total_centavos: number, observacao?: string, forma_pagamento?: string, prazo_pagamento?: string }} pedido
  * @returns {string}
  */
-export function montarMensagem({ empresa, cliente, itens, total_centavos, observacao }) {
+export function montarMensagem({
+  empresa,
+  cliente,
+  itens,
+  total_centavos,
+  observacao,
+  forma_pagamento: formaPagamento,
+  prazo_pagamento: prazoPagamento,
+}) {
   const linhas = [
     `🛒 *NOVO PEDIDO${SEPARADOR}${texto(empresa?.nome)}*`,
     '',
@@ -235,6 +294,10 @@ export function montarMensagem({ empresa, cliente, itens, total_centavos, observ
     '',
     `💰 *Total: ${formatarReais(total_centavos)}*`,
   ];
+  const pagamento = linha(formaPagamento);
+  if (pagamento) linhas.push(`💳 *Pagamento:* ${pagamento}`);
+  const prazo = linha(prazoPagamento);
+  if (prazo) linhas.push(`🗓️ *Prazo:* ${prazo}`);
   const obs = texto(observacao);
   if (obs) linhas.push(`📝 Obs: ${obs}`);
   const rodape = texto(empresa?.rodape_mensagem);

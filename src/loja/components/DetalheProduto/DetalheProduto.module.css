@@ -88,3 +88,15 @@
     font-size: 2.25rem;
   }
 }
+
+/* Tamanho e forma de venda lado a lado quando há espaço; um embaixo do outro no celular. */
+.escolhas {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+@media (min-width: 520px) {
+  .escolhas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

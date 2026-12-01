@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  descricaoDaForma,
   LIMITE_ITENS,
   QUANTIDADE_MAXIMA,
   linkWhatsapp,
   montarMensagem,
   revisarItens,
   textoBemFormado,
+  validarFormaPagamento,
   validarItensCarrinho,
+  validarPrazoPagamento,
 } from './pedido.js';
 
 const ID_A = '11111111-1111-4111-8111-111111111111';
@@ -86,6 +89,7 @@ describe('revisarItens', () => {
       quantidade: 3,
       produto_nome: 'Sacola plástica branca',
       nome_tamanho: 'M',
+      nome_fardo: 'Fardo',
       qtd_por_fardo: 1000,
       preco_centavos: 8500,
       subtotal_centavos: 25500,
@@ -310,5 +314,57 @@ describe('linkWhatsapp', () => {
     const url = linkWhatsapp('5581999990000', texto);
     expect(decodeURIComponent(url.split('?text=')[1])).toBe(texto);
     expect(url).not.toContain('\n');
+  });
+});
+
+describe('embalagem com nome próprio', () => {
+  it('descricaoDaForma usa o nome da embalagem (ou "Fardo")', () => {
+    expect(descricaoDaForma({ forma: 'unidade' })).toBe('Unidade');
+    expect(descricaoDaForma({ forma: 'fardo', qtd_por_fardo: 1000 })).toBe('Fardo com 1.000 un.');
+    expect(descricaoDaForma({ forma: 'fardo', nome_fardo: 'Caixa', qtd_por_fardo: 50 })).toBe(
+      'Caixa com 50 un.',
+    );
+  });
+  it('a revisão traz o nome do banco e a mensagem o usa', () => {
+    const r = revisarItens([item()], [variacao({ nome_fardo: 'Caixa' })]);
+    expect(r.itens[0].nome_fardo).toBe('Caixa');
+    const m = montar({ itens: r.itens, total_centavos: r.total_centavos });
+    expect(m).toContain('Caixa (1.000 un.)');
+  });
+});
+
+describe('forma de pagamento', () => {
+  const FORMAS = ['PIX', 'Boleto 28 dias'];
+  it('sem formas cadastradas não exige escolha', () => {
+    expect(validarFormaPagamento(undefined, [])).toEqual({ ok: true, valor: '' });
+    expect(validarFormaPagamento('PIX', null)).toEqual({ ok: true, valor: '' });
+  });
+  it('com formas cadastradas exige uma delas', () => {
+    expect(validarFormaPagamento('Boleto 28 dias', FORMAS)).toEqual({
+      ok: true,
+      valor: 'Boleto 28 dias',
+    });
+    expect(validarFormaPagamento('', FORMAS).ok).toBe(false);
+    expect(validarFormaPagamento('Fiado', FORMAS).ok).toBe(false);
+    expect(validarFormaPagamento(['PIX'], FORMAS).ok).toBe(false);
+  });
+  it('a mensagem mostra a forma escolhida depois do total', () => {
+    const m = montar({ forma_pagamento: 'PIX' });
+    expect(m).toContain('💰 *Total: R$ 260,00*\n💳 *Pagamento:* PIX');
+    expect(montar()).not.toContain('Pagamento');
+  });
+});
+
+describe('prazo de pagamento', () => {
+  it('sem prazos cadastrados não exige escolha; com prazos, exige um deles', () => {
+    expect(validarPrazoPagamento(undefined, [])).toEqual({ ok: true, valor: '' });
+    expect(validarPrazoPagamento('28 dias', ['À vista', '28 dias']).valor).toBe('28 dias');
+    expect(validarPrazoPagamento('', ['À vista']).erro).toBe('Escolha o prazo de pagamento.');
+    expect(validarPrazoPagamento('90 dias', ['À vista']).ok).toBe(false);
+  });
+  it('a mensagem mostra o prazo depois da forma de pagamento', () => {
+    const m = montar({ forma_pagamento: 'Boleto', prazo_pagamento: '28 dias' });
+    expect(m).toContain('💳 *Pagamento:* Boleto\n🗓️ *Prazo:* 28 dias');
+    expect(montar()).not.toContain('Prazo');
   });
 });

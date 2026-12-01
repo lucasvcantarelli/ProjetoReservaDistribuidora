@@ -15,8 +15,9 @@ import SecaoFormulario from '../SecaoFormulario';
 import estilos from './FormularioProduto.module.css';
 
 // Formulário completo do produto: informações, tamanhos e preços, fotos e a barra de ações.
-// `produto`: resposta de `obter` (edição) ou null (novo); `categorias`: as do painel.
-export default function FormularioProduto({ produto, categorias }) {
+// `produto`: resposta de `obter` (edição) ou null (novo); `categorias`: as do painel;
+// `tiposUnidade`: opções do select "Unidade" (cadastradas em Configurações).
+export default function FormularioProduto({ produto, categorias, tiposUnidade = [] }) {
   const f = useProdutoForm(produto);
   const galeria = useGaleriaFotos(produto);
   const formRef = useFocoNoPrimeiroErro(f.erros);
@@ -81,8 +82,8 @@ export default function FormularioProduto({ produto, categorias }) {
 
       <SecaoFormulario
         numero="2"
-        titulo="Tamanhos e preços"
-        texto="Cadastre cada tamanho e diga se ele é vendido por unidade, por fardo ou dos dois jeitos."
+        titulo="Unidades e preços"
+        texto="Cadastre cada unidade e diga se ela é vendida avulsa, em embalagem fechada (fardo, caixa, pacote…) ou dos dois jeitos."
       >
         <EditorVariacoes
           variacoes={valores.variacoes}
@@ -92,6 +93,7 @@ export default function FormularioProduto({ produto, categorias }) {
           onMudar={f.mudarVariacao}
           onMover={f.moverVariacao}
           onRemover={f.removerVariacao}
+          tiposUnidade={tiposUnidade}
         />
       </SecaoFormulario>
 

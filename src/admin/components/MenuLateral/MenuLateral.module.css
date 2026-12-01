@@ -24,6 +24,8 @@
 }
 
 .marca {
+  display: flex;
+  min-width: 0;
   margin: 0;
   padding: var(--espaco-2) var(--espaco-3) var(--espaco-3);
   border-bottom: 1px solid var(--cor-borda);

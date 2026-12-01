@@ -21,6 +21,9 @@ export function configParaFormulario(config) {
     endereco: config.endereco ?? '',
     email_privacidade: config.email_privacidade ?? '',
     rodape_mensagem: config.rodape_mensagem ?? '',
+    formas_pagamento: config.formas_pagamento ?? [],
+    prazos_pagamento: config.prazos_pagamento ?? [],
+    tipos_unidade: config.tipos_unidade ?? [],
   };
 }
 

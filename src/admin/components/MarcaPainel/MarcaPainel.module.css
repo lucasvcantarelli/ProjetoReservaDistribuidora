@@ -3,13 +3,25 @@
   align-items: center;
   gap: var(--espaco-2);
   min-width: 0;
+  max-width: 100%;
+}
+
+/* Logo não encolhe abaixo do necessário; o texto ocupa o resto e pode quebrar em duas linhas. */
+.logo {
+  flex: none;
+}
+
+.quebrar .texto {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .logo {
   display: block;
   height: 36px;
   width: auto;
-  max-width: 120px;
+  max-width: 96px;
   object-fit: contain;
 }
 

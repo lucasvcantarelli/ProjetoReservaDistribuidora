@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { ErroApi } from '../../../shared/services/api.js';
 import { logarComoAdmin, renderizarAdmin } from '../../../test/renderizarAdmin.jsx';
 import { categoriasService } from '../../services/categoriasService.js';
+import { configService } from '../../services/configService.js';
 import { produtosService } from '../../services/produtosService.js';
+
+const TIPOS_UNIDADE = ['200 ml', '1 litro', '20 cm', 'Caixa'];
 
 const CATEGORIA = { id: '8f14e45f-ceea-467a-9575-9f7a8f2b1c11', nome: 'Copos', ativo: true };
 const VARIACAO_P = {
@@ -39,6 +42,7 @@ const PRODUTO = {
 
 function abrir(url) {
   logarComoAdmin();
+  vi.spyOn(configService, 'obter').mockResolvedValue({ tipos_unidade: TIPOS_UNIDADE });
   vi.spyOn(categoriasService, 'listar').mockResolvedValue([CATEGORIA]);
   vi.spyOn(produtosService, 'listar').mockResolvedValue({ itens: [], total: 0 });
   return renderizarAdmin(url);
@@ -54,7 +58,7 @@ async function abrirEdicao() {
 async function preencherProdutoNovo() {
   await userEvent.type(await screen.findByLabelText('Nome do produto'), 'Prato');
   await userEvent.selectOptions(screen.getByLabelText('Categoria'), CATEGORIA.id);
-  await userEvent.type(screen.getByLabelText('Tamanho'), '20 cm');
+  await userEvent.selectOptions(screen.getByLabelText('Unidade'), '20 cm');
   await userEvent.type(screen.getByLabelText('Preço da unidade'), '1,5');
 }
 
@@ -63,7 +67,7 @@ describe('ProdutoForm', () => {
     abrir('/produtos/novo');
     await screen.findByLabelText('Nome do produto');
     expect(screen.getByRole('heading', { name: /Informações/ })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Tamanhos e preços/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Unidades e preços/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Fotos/ })).toBeInTheDocument();
     expect(screen.getByText(/Primeiro salve o produto/)).toBeInTheDocument();
   });
@@ -82,9 +86,9 @@ describe('ProdutoForm', () => {
   it('salvar sem nenhum tamanho mostra erro', async () => {
     abrir('/produtos/novo');
     const criar = vi.spyOn(produtosService, 'criar');
-    await userEvent.click(await screen.findByRole('button', { name: 'Remover tamanho 1' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Remover unidade 1' }));
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
-    expect(screen.getByText('Adicione ao menos um tamanho.')).toBeInTheDocument();
+    expect(screen.getByText('Adicione ao menos uma unidade.')).toBeInTheDocument();
     expect(criar).not.toHaveBeenCalled();
   });
 
@@ -111,6 +115,7 @@ describe('ProdutoForm', () => {
           vende_unidade: true,
           preco_unidade_centavos: 150,
           vende_fardo: false,
+          nome_fardo: 'Fardo',
           qtd_por_fardo: null,
           preco_fardo_centavos: null,
         },
@@ -146,8 +151,8 @@ describe('ProdutoForm', () => {
       await abrirEdicao();
       expect(screen.getByLabelText('Categoria')).toHaveValue(CATEGORIA.id);
       expect(screen.getAllByLabelText('Preço da unidade')[0]).toHaveValue('1,50');
-      expect(screen.getByLabelText('Preço do fardo')).toHaveValue('50,00');
-      expect(screen.getByText('R$ 1,00 por unidade no fardo')).toBeInTheDocument();
+      expect(screen.getByLabelText('Preço por fardo')).toHaveValue('50,00');
+      expect(screen.getByText('R$ 1,00 por unidade comprando por fardo')).toBeInTheDocument();
     });
 
     it('remover um tamanho (com confirmação) envia a lista sem ele', async () => {

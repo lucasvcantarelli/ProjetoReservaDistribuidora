@@ -4,8 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErroApi } from '../../../shared/services/api.js';
 import { logarComoAdmin, renderizarAdmin } from '../../../test/renderizarAdmin.jsx';
 import { categoriasService } from '../../services/categoriasService.js';
+import { configService } from '../../services/configService.js';
 import { fotosService } from '../../services/fotosService.js';
 import { produtosService } from '../../services/produtosService.js';
+
+const TIPOS_UNIDADE = ['200 ml', '1 litro', '20 cm', 'Caixa'];
 
 const { comprimir } = vi.hoisted(() => ({ comprimir: vi.fn() }));
 vi.mock('../../utils/comprimirImagem.js', async (importar) => ({
@@ -29,6 +32,7 @@ const arquivo = (nome) => new File(['x'], nome, { type: 'image/png' });
 
 async function abrir(fotos = []) {
   logarComoAdmin();
+  vi.spyOn(configService, 'obter').mockResolvedValue({ tipos_unidade: TIPOS_UNIDADE });
   vi.spyOn(categoriasService, 'listar').mockResolvedValue([
     { id: 'c1', nome: 'Copos', ativo: true },
   ]);

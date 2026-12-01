@@ -1,15 +1,17 @@
 import {
   MAX_QTD_POR_FARDO,
   MIN_QTD_POR_FARDO,
+  NOME_FARDO_PADRAO,
   validarProduto,
 } from '../../../supabase/functions/_shared/domain/produto.js';
+import { nomeDaEmbalagem } from '../../../supabase/functions/_shared/domain/pedido.js';
 import { formatarInteiro, formatarReais } from '../../shared/utils/formatar.js';
 
 const CENTAVOS_POR_REAL = 100;
 const MILESIMOS_POR_REAL = 1000;
 const DECIMAIS_UNITARIO = 3;
-const MSG_SEM_VARIACAO = 'Adicione ao menos um tamanho.';
-const MSG_QTD_FARDO = `Informe quantas unidades vêm no fardo (mínimo ${MIN_QTD_POR_FARDO}).`;
+const MSG_SEM_VARIACAO = 'Adicione ao menos uma unidade.';
+const MSG_QTD_FARDO = `Informe quantas unidades vêm na embalagem (mínimo ${MIN_QTD_POR_FARDO}).`;
 export const MSG_SEM_FORMA_DE_VENDA = 'Escolha ao menos uma forma de venda.';
 export const MSG_PRECO_INVALIDO = 'Informe um preço válido.';
 
@@ -26,6 +28,7 @@ export function variacaoVazia() {
     vende_unidade: true,
     preco_unidade_centavos: null,
     vende_fardo: false,
+    nome_fardo: NOME_FARDO_PADRAO,
     qtd_por_fardo: '',
     preco_fardo_centavos: null,
   };
@@ -50,6 +53,7 @@ export function produtoParaFormulario(produto) {
       vende_unidade: v.vende_unidade,
       preco_unidade_centavos: v.preco_unidade_centavos,
       vende_fardo: v.vende_fardo,
+      nome_fardo: v.nome_fardo ?? NOME_FARDO_PADRAO,
       qtd_por_fardo: v.qtd_por_fardo === null ? '' : String(v.qtd_por_fardo),
       preco_fardo_centavos: v.preco_fardo_centavos,
     })),
@@ -76,6 +80,7 @@ export function formularioParaPayload(formulario) {
       vende_unidade: v.vende_unidade,
       preco_unidade_centavos: v.vende_unidade ? v.preco_unidade_centavos : null,
       vende_fardo: v.vende_fardo,
+      nome_fardo: v.nome_fardo,
       qtd_por_fardo: v.vende_fardo ? inteiroOuNulo(v.qtd_por_fardo) : null,
       preco_fardo_centavos: v.vende_fardo ? v.preco_fardo_centavos : null,
     })),
@@ -122,7 +127,7 @@ function formatarMilesimos(milesimos) {
   return `R$ ${reais},${decimais}`;
 }
 
-// Quanto custa cada unidade dentro do fardo (8500 centavos / 1000 un -> "R$ 0,085 por unidade no fardo").
+// Quanto custa cada unidade dentro da embalagem (8500 centavos / 1000 un -> "R$ 0,085 por unidade na caixa").
 // -> { texto, maisBarato, unidade } ou null se faltar dado. `maisBarato` só deixa de ser true quando
 // a unidade avulsa também é vendida e o fardo não sai mais barato por unidade (aviso, não erro).
 export function resumoDoFardo(variacao) {
@@ -133,7 +138,7 @@ export function resumoDoFardo(variacao) {
   const precoUnidade = variacao.preco_unidade_centavos;
   const comparavel = variacao.vende_unidade && precoUnidade > 0;
   return {
-    texto: `${formatarMilesimos(milesimos)} por unidade no fardo`,
+    texto: `${formatarMilesimos(milesimos)} por unidade comprando por ${nomeDaEmbalagem(variacao).toLocaleLowerCase('pt-BR')}`,
     // Comparação exata em inteiros: fardo é mais barato por unidade se fardo < unidade * quantidade.
     maisBarato: !comparavel || precoFardo < precoUnidade * qtd,
     unidade: comparavel ? formatarReais(precoUnidade) : null,

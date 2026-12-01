@@ -44,11 +44,11 @@ describe('Produtos', () => {
     expect(linha.querySelector('img')).toHaveAttribute('src', 'http://x/capa.webp');
     expect(within(linha).getByText('Copos')).toBeInTheDocument();
     expect(within(linha).getByText('R$ 85,00')).toBeInTheDocument();
-    expect(within(linha).getByText('2 tamanhos')).toBeInTheDocument();
+    expect(within(linha).getByText('2 unidades')).toBeInTheDocument();
     expect(within(linha).getByText('Ativo')).toBeInTheDocument();
     const outra = screen.getByText('Prato').closest('tr');
     expect(within(outra).getByRole('img', { name: 'Sem foto' })).toBeInTheDocument();
-    expect(within(outra).getByText('1 tamanho')).toBeInTheDocument();
+    expect(within(outra).getByText('1 unidade')).toBeInTheDocument();
     expect(within(outra).getByText('Inativo')).toBeInTheDocument();
   });
 

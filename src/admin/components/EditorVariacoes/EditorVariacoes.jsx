@@ -17,7 +17,7 @@ function errosDoCartao(erros, indice) {
   return resultado;
 }
 
-// Lista de tamanhos do produto como cartões, com adicionar, remover e reordenar.
+// Lista de unidades do produto como cartões, com adicionar, remover e reordenar.
 // `movimento` ({ chave, foco, anuncio, n }): devolve o foco à seta usada depois de reordenar.
 export default function EditorVariacoes({
   variacoes,
@@ -28,6 +28,7 @@ export default function EditorVariacoes({
   onMudar,
   onMover,
   onRemover,
+  tiposUnidade,
 }) {
   const listaRef = useRef(null);
 
@@ -51,6 +52,7 @@ export default function EditorVariacoes({
             onMudar={(campo, valor) => onMudar(indice, campo, valor)}
             onMover={(delta) => onMover(indice, delta)}
             onRemover={() => onRemover(indice)}
+            tiposUnidade={tiposUnidade}
           />
         ))}
       </div>
@@ -66,7 +68,7 @@ export default function EditorVariacoes({
         aria-invalid={erros.variacoes ? true : undefined}
         onClick={onAdicionar}
       >
-        + Adicionar tamanho
+        + Adicionar unidade
       </Botao>
       <p role="status" className="sr-only">
         {movimento?.anuncio}

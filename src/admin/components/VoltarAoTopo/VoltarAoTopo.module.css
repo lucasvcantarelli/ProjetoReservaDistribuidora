@@ -1,0 +1,38 @@
+.botao {
+  position: fixed;
+  right: var(--espaco-3);
+  /* Acima da barra fixa de "Cancelar / Salvar" dos formulários, para nunca cobrir o Salvar. */
+  bottom: 88px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  min-height: var(--altura-toque);
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-primaria-forte);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: var(--cor-primaria-forte-hover);
+}
+
+.botao:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--cor-fundo),
+    0 0 0 5px var(--cor-foco);
+}
+
+@media (min-width: 900px) {
+  .botao {
+    right: 40px;
+    bottom: 96px;
+  }
+}

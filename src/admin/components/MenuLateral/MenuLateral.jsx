@@ -22,7 +22,7 @@ export default function MenuLateral({ id, aberto, menuRef, onSair }) {
   return (
     <aside id={id} ref={menuRef} className={`${estilos.menu} ${aberto ? estilos.aberto : ''}`}>
       <p className={estilos.marca}>
-        <MarcaPainel />
+        <MarcaPainel quebrar />
       </p>
       <nav aria-label="Menu principal" className={estilos.navegacao}>
         {ITENS.map(({ para, texto, Icone }) => (

@@ -5,6 +5,40 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Unidades e prazos cadastráveis, "Topo" no painel e ajustes visuais (2026-12-01)
+
+- Configurações ganhou mais duas listas que só o administrador edita: **Unidades dos produtos**
+  (`config_empresa.tipos_unidade`, até 50) e **Prazos de pagamento** (`prazos_pagamento`, até 20),
+  com o mesmo editor das formas de pagamento (`EditorListaOpcoes`, antes `EditorFormasPagamento`).
+- Cadastro de produto: o campo "Unidade" virou um select com as unidades cadastradas. Uma unidade
+  já gravada que saiu da lista continua aparecendo no produto (não se perde ao editar).
+- Finalizar pedido: select "Prazo de pagamento" (obrigatório quando há prazos; com um só, já vem
+  marcado); o servidor confere contra a lista e a mensagem ganha "🗓️ Prazo".
+- Página do produto: o texto ao lado do preço acompanha a escolha, com a unidade escrita
+  exatamente como foi cadastrada ("por KG", "por 200 ml"; embalagem: "por caixa") em vez de
+  sempre "por unidade".
+- Painel: botão flutuante "Topo" (aparece ao rolar, acima da barra de Salvar) e "Novo produto"
+  repetido no fim da lista de produtos; folga no fim das páginas para nada ficar encoberto.
+- Painel (celular): "Painel administrativo" não vaza mais da gaveta do menu — quebra em duas linhas.
+- Migration `20261201000000_unidades_e_prazos.sql`.
+
+### Embalagens, seleção na página do produto e formas de pagamento (2026-11-24)
+
+- Embalagem fechada com nome livre por tamanho (Fardo, Caixa, Pacote…): coluna
+  `produto_variacoes.nome_fardo` (padrão "Fardo", até 30 caracteres). O painel ganhou o campo
+  "Nome da embalagem"; loja, carrinho, resumo e mensagem do WhatsApp mostram "Caixa com 50 un.".
+  A forma interna continua `fardo` (carrinhos antigos seguem válidos e caem em "Fardo").
+- Página do produto: as escolhas viraram caixas de seleção (`<select>`) — "Unidade" (o tamanho
+  cadastrado) e "Forma de venda" — lado a lado no computador e empilhadas no celular.
+- Formas de pagamento: lista editável em Configurações (adicionar, remover, reordenar; sem
+  repetidas; até 20) em `config_empresa.formas_pagamento`. Com a lista preenchida, o cliente escolhe
+  uma em "Finalizar pedido" (obrigatório; com uma só, já vem marcada), o servidor confere contra a
+  lista e a mensagem do WhatsApp ganha "💳 Pagamento". Lista vazia: nada muda na loja.
+- Painel: "Tamanho" passou a se chamar "Unidade" (cartão "Unidade 1", campo "Unidade", botão
+  "+ Adicionar unidade", seção "Unidades e preços", coluna "Unidades" na lista de produtos).
+- Migration `20261124000000_embalagem_e_pagamento.sql` (inclui nova versão de `admin_salvar_produto`).
+- Favicon trocado pela nova imagem da marca (`marca-local/favicon.png`, 256×256).
+
 ### Pedido e cadastro
 
 - CEP preenche rua, bairro, cidade e UF ao ser digitado (finalizar pedido da loja e ficha de

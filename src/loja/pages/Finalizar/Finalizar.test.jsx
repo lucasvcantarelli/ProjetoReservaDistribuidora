@@ -282,3 +282,60 @@ describe('Finalizar', () => {
     );
   });
 });
+
+describe('Finalizar — forma de pagamento', () => {
+  async function abrirComFormas(formas_pagamento, prazos_pagamento = []) {
+    prepararCliente();
+    vi.spyOn(pedidoService, 'revisar').mockResolvedValue(REVISAO_OK);
+    const enviar = vi.spyOn(pedidoService, 'enviar').mockResolvedValue({ link: LINK });
+    renderizarLoja('/finalizar', { empresa: { formas_pagamento, prazos_pagamento } });
+    await screen.findByRole('button', { name: BOTAO_PREPARAR });
+    return enviar;
+  }
+
+  it('sem formas cadastradas não mostra o campo e envia vazio', async () => {
+    const enviar = await abrirComFormas([]);
+    expect(screen.queryByLabelText('Forma de pagamento')).not.toBeInTheDocument();
+    await preencherContato();
+    await userEvent.click(screen.getByRole('button', { name: BOTAO_PREPARAR }));
+    await screen.findByRole('link', { name: 'Abrir WhatsApp' });
+    expect(enviar.mock.calls[0][3]).toEqual({ forma_pagamento: '', prazo_pagamento: '' });
+  });
+
+  it('exige a escolha quando há formas cadastradas e envia a escolhida', async () => {
+    const enviar = await abrirComFormas(['PIX', 'Boleto 28 dias']);
+    const campo = await screen.findByLabelText('Forma de pagamento');
+    await preencherContato();
+    await userEvent.click(screen.getByRole('button', { name: BOTAO_PREPARAR }));
+    expect(await screen.findByText('Escolha a forma de pagamento.')).toBeInTheDocument();
+    expect(enviar).not.toHaveBeenCalled();
+
+    await userEvent.selectOptions(campo, 'Boleto 28 dias');
+    expect(screen.queryByText('Escolha a forma de pagamento.')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: BOTAO_PREPARAR }));
+    await screen.findByRole('link', { name: 'Abrir WhatsApp' });
+    expect(enviar.mock.calls[0][3].forma_pagamento).toBe('Boleto 28 dias');
+  });
+
+  it('com uma única forma, ela já vem escolhida', async () => {
+    await abrirComFormas(['PIX']);
+    expect(await screen.findByLabelText('Forma de pagamento')).toHaveValue('PIX');
+  });
+
+  it('prazo de pagamento: exige a escolha e envia junto com a forma', async () => {
+    const enviar = await abrirComFormas(['PIX'], ['À vista', '28 dias']);
+    expect(screen.queryByLabelText('Prazo de pagamento')).toBeInTheDocument();
+    await preencherContato();
+    await userEvent.click(screen.getByRole('button', { name: BOTAO_PREPARAR }));
+    expect(await screen.findByText('Escolha o prazo de pagamento.')).toBeInTheDocument();
+    expect(enviar).not.toHaveBeenCalled();
+
+    await userEvent.selectOptions(screen.getByLabelText('Prazo de pagamento'), '28 dias');
+    await userEvent.click(screen.getByRole('button', { name: BOTAO_PREPARAR }));
+    await screen.findByRole('link', { name: 'Abrir WhatsApp' });
+    expect(enviar.mock.calls[0][3]).toEqual({
+      forma_pagamento: 'PIX',
+      prazo_pagamento: '28 dias',
+    });
+  });
+});

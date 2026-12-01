@@ -4,7 +4,9 @@ import { servir } from '../_shared/infra/http.js';
 servir(async () => {
   const { data, error } = await db()
     .from('config_empresa')
-    .select('nome, cnpj, logo_caminho, whatsapp, endereco, email_privacidade')
+    .select(
+      'nome, cnpj, logo_caminho, whatsapp, endereco, email_privacidade, formas_pagamento, prazos_pagamento',
+    )
     .eq('id', 1)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -15,5 +17,7 @@ servir(async () => {
     whatsapp: data?.whatsapp ?? null,
     endereco: data?.endereco ?? null,
     email_privacidade: data?.email_privacidade ?? null,
+    formas_pagamento: data?.formas_pagamento ?? [],
+    prazos_pagamento: data?.prazos_pagamento ?? [],
   };
 });

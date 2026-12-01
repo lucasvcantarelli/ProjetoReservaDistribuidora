@@ -5,6 +5,7 @@ import { useSessaoAdmin } from '../../hooks/useSessaoAdmin.js';
 import { IconeMenu } from '../Icones';
 import MarcaPainel from '../MarcaPainel';
 import MenuLateral from '../MenuLateral';
+import VoltarAoTopo from '../VoltarAoTopo';
 import estilos from './Layout.module.css';
 
 // Estrutura do painel: menu lateral (gaveta no celular, com barra superior) e a área de conteúdo.
@@ -34,6 +35,7 @@ export default function Layout() {
       <main className={estilos.conteudo} inert={aberto}>
         <Outlet />
       </main>
+      {!aberto && <VoltarAoTopo />}
     </div>
   );
 }

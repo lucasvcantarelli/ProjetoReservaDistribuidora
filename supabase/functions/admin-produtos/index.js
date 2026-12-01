@@ -54,7 +54,7 @@ async function obter({ id }) {
   const { data, error } = await db()
     .from('produtos')
     .select(
-      'id, categoria_id, nome, descricao, ativo, produto_fotos(id, caminho, ordem), produto_variacoes(id, nome_tamanho, ordem, ativo, vende_unidade, preco_unidade_centavos, vende_fardo, qtd_por_fardo, preco_fardo_centavos)',
+      'id, categoria_id, nome, descricao, ativo, produto_fotos(id, caminho, ordem), produto_variacoes(id, nome_tamanho, ordem, ativo, vende_unidade, preco_unidade_centavos, vende_fardo, nome_fardo, qtd_por_fardo, preco_fardo_centavos)',
     )
     .eq('id', id)
     .maybeSingle();

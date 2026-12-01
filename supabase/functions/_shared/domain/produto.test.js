@@ -119,3 +119,24 @@ describe('menorPreco', () => {
     expect(menorPreco([])).toBeNull();
   });
 });
+
+describe('nome da embalagem (nome_fardo)', () => {
+  it('sem nome vira "Fardo"', () => {
+    expect(validar(produto(), [fardo()]).valor.variacoes[0].nome_fardo).toBe('Fardo');
+    expect(validar(produto(), [fardo({ nome_fardo: '  ' })]).valor.variacoes[0].nome_fardo).toBe(
+      'Fardo',
+    );
+  });
+  it('guarda o nome escolhido, sem espaços nas pontas', () => {
+    const r = validar(produto(), [fardo({ nome_fardo: ' Caixa ' })]);
+    expect(r.valor.variacoes[0].nome_fardo).toBe('Caixa');
+  });
+  it('rejeita nome longo demais ou que não é texto', () => {
+    expect(validar(produto(), [fardo({ nome_fardo: 'x'.repeat(31) })]).campos).toHaveProperty(
+      'variacoes.0.nome_fardo',
+    );
+    expect(validar(produto(), [fardo({ nome_fardo: 5 })]).campos).toHaveProperty(
+      'variacoes.0.nome_fardo',
+    );
+  });
+});

@@ -47,6 +47,8 @@
 
 .conteudo {
   padding: var(--espaco-4) var(--espaco-3);
+  /* Folga no fim: o botão flutuante "Topo" nunca cobre o último item da página. */
+  padding-bottom: 160px;
 }
 
 @media (min-width: 900px) {
@@ -57,6 +59,6 @@
 
   .conteudo {
     margin-left: 272px;
-    padding: var(--espaco-4) 40px;
+    padding: var(--espaco-4) 40px 160px;
   }
 }

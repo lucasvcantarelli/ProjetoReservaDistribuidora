@@ -10,6 +10,8 @@ export const MAX_FOTOS = 10;
 export const MAX_CENTAVOS = 100_000_000;
 export const MAX_QTD_POR_FARDO = 99_999;
 export const MIN_QTD_POR_FARDO = 2;
+export const MAX_NOME_FARDO = 30;
+export const NOME_FARDO_PADRAO = 'Fardo';
 
 const MSG_OBRIGATORIO = 'Campo obrigatório.';
 const MSG_CENTAVOS = 'Informe o preço em centavos (número inteiro maior que zero).';
@@ -60,17 +62,28 @@ function validarFormaUnidade(v, prefixo, campos) {
   return { preco_unidade_centavos: v.preco_unidade_centavos };
 }
 
+// Nome da embalagem fechada (Fardo, Caixa, Pacote…). Ausente/vazio vira o padrão "Fardo".
+function nomeDoFardo(valor, prefixo, campos) {
+  if (valor === undefined || valor === null || (typeof valor === 'string' && !valor.trim())) {
+    return NOME_FARDO_PADRAO;
+  }
+  const nome = textoLimitado(valor, MAX_NOME_FARDO, { obrigatorio: true });
+  if (nome.erro) campos[`${prefixo}.nome_fardo`] = nome.erro;
+  return nome.valor;
+}
+
 function validarFormaFardo(v, prefixo, campos) {
-  if (!v.vende_fardo) return { qtd_por_fardo: null, preco_fardo_centavos: null };
+  const nome_fardo = nomeDoFardo(v.nome_fardo, prefixo, campos);
+  if (!v.vende_fardo) return { nome_fardo, qtd_por_fardo: null, preco_fardo_centavos: null };
   if (!centavosValidos(v.preco_fardo_centavos)) {
     campos[`${prefixo}.preco_fardo_centavos`] = MSG_CENTAVOS;
   }
   const qtd = v.qtd_por_fardo;
   if (!Number.isInteger(qtd) || qtd < MIN_QTD_POR_FARDO || qtd > MAX_QTD_POR_FARDO) {
     campos[`${prefixo}.qtd_por_fardo`] =
-      `A quantidade por fardo deve ser um inteiro entre ${MIN_QTD_POR_FARDO} e ${MAX_QTD_POR_FARDO}.`;
+      `A quantidade por embalagem deve ser um inteiro entre ${MIN_QTD_POR_FARDO} e ${MAX_QTD_POR_FARDO}.`;
   }
-  return { qtd_por_fardo: qtd, preco_fardo_centavos: v.preco_fardo_centavos };
+  return { nome_fardo, qtd_por_fardo: qtd, preco_fardo_centavos: v.preco_fardo_centavos };
 }
 
 function validarFlagsBooleanas(v, prefixo, campos) {
@@ -96,7 +109,8 @@ function validarVariacao(v, indice, campos) {
   const vendeUnidade = v.vende_unidade === true;
   const vendeFardo = v.vende_fardo === true;
   if (!vendeUnidade && !vendeFardo) {
-    campos[prefixo] = 'Informe se a variação é vendida por unidade, por fardo ou ambos.';
+    campos[prefixo] =
+      'Informe se a variação é vendida por unidade, por embalagem fechada ou ambos.';
   }
   return {
     id: v.id ?? null,
